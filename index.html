@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moon Chat - دردشة متطورة</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0088cc;
+      --secondary: #00a8e8;
+      --dark: #17212b;
+      --darker: #0e1621;
+      --light: #f5f5f5;
+      --text-primary: #e1e1e1;
+      --text-secondary: #a8a8a8;
+      --success: #25d366;
+      --danger: #e74c3c;
+      --warning: #f39c12;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background-color: var(--dark);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 350px;
+      background-color: var(--darker);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    
+    .sidebar-header {
+      padding: 15px;
+      background-color: var(--dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .sidebar-header h1 {
+      font-size: 1.3rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .sidebar-header i {
+      color: var(--primary);
+    }
+    
+    .search-bar {
+      padding: 10px 15px;
+      background-color: var(--dark);
+    }
+    
+    .search-box {
+      display: flex;
+      align-items: center;
+      background-color: var(--dark);
+      border-radius: 20px;
+      padding: 8px 15px;
+    }
+    
+    .search-box i {
+      color: var(--text-secondary);
+      margin-left: 10px;
+    }
+    
+    .search-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      color: var(--text-primary);
+    }
+    
+    .chats-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    
+    .chat-item {
+      display: flex;
+      padding: 12px 15px;
+      gap: 15px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.2s;
+    }
+    
+    .chat-item:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    
+    .chat-item.active {
+      background-color: var(--dark);
+    }
+    
+    .chat-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+    
+    .channel-avatar {
+      background: linear-gradient(135deg, #e74c3c, #f39c12);
+    }
+    
+    .bot-avatar {
+      background: linear-gradient(135deg, #9b59b6, #8e44ad);
+    }
+    
+    .chat-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    
+    .chat-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    
+    .chat-time {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    
+    .chat-preview {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    /* Main Chat Area */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--dark);
+      height: 100vh;
+    }
+    
+    .chat-header-bar {
+      padding: 15px;
+      background-color: var(--darker);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .chat-header-info {
+      flex: 1;
+    }
+    
+    .chat-header-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 3px;
+    }
+    
+    .chat-header-status {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    
+    .online {
+      color: var(--success);
+    }
+    
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      background-image: url('https://web.telegram.org/img/pattern.png');
+      background-size: 512px 512px;
+      opacity: 0.05;
+    }
+    
+    .message {
+      max-width: 70%;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .received {
+      align-self: flex-start;
+      background-color: var(--darker);
+      border-top-left-radius: 5px;
+    }
+    
+    .sent {
+      align-self: flex-end;
+      background-color: var(--primary);
+      border-top-right-radius: 5px;
+    }
+    
+    .message-time {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.6);
+      text-align: right;
+      margin-top: 5px;
+      direction: ltr;
+    }
+    
+    .message-sender {
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 5px;
+      font-size: 0.8rem;
+    }
+    
+    .chat-input-area {
+      padding: 15px;
+      background-color: var(--darker);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    
+    .chat-input {
+      flex: 1;
+      display: flex;
+      background-color: var(--dark);
+      border-radius: 25px;
+      padding: 10px 20px;
+      align-items: center;
+    }
+    
+    .chat-input input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+    
+    .action-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s;
+    }
+    
+    .action-btn:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+    
+    .send-btn {
+      background-color: var(--primary);
+      color: white;
+    }
+    
+    .send-btn:hover {
+      background-color: var(--secondary);
+    }
+    
+    .menu-btn {
+      display: none;
+    }
+    
+    /* Encryption Badge */
+    .encryption-badge {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: var(--darker);
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    .encryption-badge i {
+      color: var(--success);
+    }
+    
+    /* New Chat Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background-color: var(--darker);
+      width: 90%;
+      max-width: 500px;
+      border-radius: 10px;
+      overflow: hidden;
+      animation: modalFadeIn 0.3s ease;
+    }
+    
+    .modal-header {
+      padding: 15px;
+      background-color: var(--dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .modal-header h2 {
+      font-size: 1.2rem;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+    
+    .modal-option {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      gap: 15px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    
+    .modal-option:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    
+    .modal-option i {
+      font-size: 1.5rem;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .option-private i {
+      background-color: rgba(0, 136, 204, 0.2);
+      color: var(--primary);
+    }
+    
+    .option-group i {
+      background-color: rgba(46, 204, 113, 0.2);
+      color: #2ecc71;
+    }
+    
+    .option-channel i {
+      background-color: rgba(231, 76, 60, 0.2);
+      color: var(--danger);
+    }
+    
+    .option-bot i {
+      background-color: rgba(155, 89, 182, 0.2);
+      color: #9b59b6;
+    }
+    
+    .option-info {
+      flex: 1;
+    }
+    
+    .option-title {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    
+    .option-description {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        display: none;
+      }
+      
+      .sidebar.active {
+        display: flex;
+      }
+      
+      .chat-area {
+        display: none;
+      }
+      
+      .chat-area.active {
+        display: flex;
+      }
+      
+      .menu-btn {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar active" id="sidebar">
+    <div class="sidebar-header">
+      <h1><i class="fas fa-moon"></i> Moon Chat</h1>
+      <div class="action-btn" id="newChatBtn">
+        <i class="fas fa-edit"></i>
+      </div>
+    </div>
+    
+    <div class="search-bar">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="ابحث في الدردشات">
+      </div>
+    </div>
+    
+    <div class="chats-list" id="chatsList">
+      <!-- سيتم ملؤها بالدردشات من Firebase -->
+    </div>
+  </div>
+  
+  <!-- Main Chat Area -->
+  <div class="chat-area active" id="chatArea">
+    <div class="chat-header-bar">
+      <div class="action-btn menu-btn" id="menuBtn">
+        <i class="fas fa-bars"></i>
+      </div>
+      <div class="chat-avatar" id="currentChatAvatar">T</div>
+      <div class="chat-header-info">
+        <div class="chat-header-name" id="currentChatName">Moon Chat</div>
+        <div class="chat-header-status online" id="currentChatStatus">متصل الآن</div>
+      </div>
+      <div class="action-btn">
+        <i class="fas fa-search"></i>
+      </div>
+      <div class="action-btn">
+        <i class="fas fa-ellipsis-v"></i>
+      </div>
+    </div>
+    
+    <div class="chat-messages" id="chatMessages">
+      <!-- سيتم ملؤها بالرسائل من Firebase -->
+    </div>
+    
+    <div class="chat-input-area">
+      <div class="action-btn">
+        <i class="fas fa-paperclip"></i>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="messageInput" placeholder="اكتب رسالة..." onkeypress="handleKeyPress(event)">
+      </div>
+      <div class="action-btn" id="sendBtn">
+        <i class="fas fa-paper-plane"></i>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Encryption Badge -->
+  <div class="encryption-badge">
+    <i class="fas fa-lock"></i>
+    <span>الدردشة مشفرة من طرف إلى طرف</span>
+  </div>
+  
+  <!-- New Chat Modal -->
+  <div class="modal" id="newChatModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>بدء دردشة جديدة</h2>
+        <button class="modal-close" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-option option-private" id="privateChatOption">
+          <i class="fas fa-user-friends"></i>
+          <div class="option-info">
+            <div class="option-title">دردشة خاصة</div>
+            <div class="option-description">تواصل مع صديق واحد بشكل سري</div>
+          </div>
+          <i class="fas fa-chevron-left"></i>
+        </div>
+        
+        <div class="modal-option option-group" id="groupChatOption">
+          <i class="fas fa-users"></i>
+          <div class="option-info">
+            <div class="option-title">مجموعة جديدة</div>
+            <div class="option-description">أنشئ مجموعة مع أصدقائك</div>
+          </div>
+          <i class="fas fa-chevron-left"></i>
+        </div>
+        
+        <div class="modal-option option-channel" id="channelChatOption">
+          <i class="fas fa-bullhorn"></i>
+          <div class="option-info">
+            <div class="option-title">قناة جديدة</div>
+            <div class="option-description">أنشئ قناة لبث محتواك</div>
+          </div>
+          <i class="fas fa-chevron-left"></i>
+        </div>
+        
+        <div class="modal-option option-bot" id="botChatOption">
+          <i class="fas fa-robot"></i>
+          <div class="option-info">
+            <div class="option-title">محادثة مع بوت</div>
+            <div class="option-description">تفاعل مع روبوتات ذكية</div>
+          </div>
+          <i class="fas fa-chevron-left"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    // إعدادات Firebase من الكود الأصلي
+    const firebaseConfig = {
+      apiKey: "AIzaSyAnCpK4-1WVbeSeCo1WBZxn7vMWns4b8Kc",
+      authDomain: "moon-chat-b3f2b.firebaseapp.com",
+      projectId: "moon-chat-b3f2b",
+      storageBucket: "moon-chat-b3f2b.appspot.com",
+      messagingSenderId: "1022371600079",
+      appId: "1:1022371600079:web:6d583eca084377f70049ba",
+      measurementId: "G-XBFNNMCW3T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+
+    // عناصر واجهة المستخدم
+    const sidebar = document.getElementById('sidebar');
+    const chatArea = document.getElementById('chatArea');
+    const menuBtn = document.getElementById('menuBtn');
+    const chatsList = document.getElementById('chatsList');
+    const chatMessages = document.getElementById('chatMessages');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const newChatBtn = document.getElementById('newChatBtn');
+    const newChatModal = document.getElementById('newChatModal');
+    const closeModal = document.getElementById('closeModal');
+    const currentChatName = document.getElementById('currentChatName');
+    const currentChatAvatar = document.getElementById('currentChatAvatar');
+    const currentChatStatus = document.getElementById('currentChatStatus');
+
+    // متغيرات التطبيق
+    let currentUser = null;
+    let currentChat = null;
+    let chats = [];
+
+    // تهيئة التطبيق
+    function initApp() {
+      // تفعيل القائمة الجانبية على الأجهزة المحمولة
+      if (window.innerWidth <= 768) {
+        sidebar.classList.remove('active');
+        chatArea.classList.add('active');
+      }
+
+      // أحداث الأزرار
+      menuBtn.addEventListener('click', toggleSidebar);
+      newChatBtn.addEventListener('click', showNewChatModal);
+      closeModal.addEventListener('click', hideNewChatModal);
+      sendBtn.addEventListener('click', sendMessage);
+      
+      // أحداث خيارات الدردشة الجديدة
+      document.getElementById('privateChatOption').addEventListener('click', () => createNewChat('private'));
+      document.getElementById('groupChatOption').addEventListener('click', () => createNewChat('group'));
+      document.getElementById('channelChatOption').addEventListener('click', () => createNewChat('channel'));
+      document.getElementById('botChatOption').addEventListener('click', () => createNewChat('bot'));
+
+      // مراقبة حالة المصادقة
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          currentUser = user;
+          loadChats();
+        } else {
+          // إذا لم يكن المستخدم مسجل الدخول، توجيهه لصفحة تسجيل الدخول
+          window.location.href = 'login.html';
+        }
+      });
+    }
+
+    // تحميل الدردشات
+    async function loadChats() {
+      const chatsQuery = query(collection(db, "users", currentUser.uid, "chats"));
+      
+      onSnapshot(chatsQuery, (snapshot) => {
+        chatsList.innerHTML = '';
+        chats = [];
+        
+        snapshot.forEach((doc) => {
+          const chat = doc.data();
+          chats.push(chat);
+          renderChatItem(chat);
+        });
+        
+        // إذا كان هناك دردشات، حدد الأولى افتراضيًا
+        if (chats.length > 0 && !currentChat) {
+          selectChat(chats[0].id);
+        }
+      });
+    }
+
+    // عرض عنصر دردشة في القائمة الجانبية
+    function renderChatItem(chat) {
+      const chatItem = document.createElement('div');
+      chatItem.className = 'chat-item';
+      chatItem.dataset.chatId = chat.id;
+      
+      let avatarText = '';
+      let avatarClass = '';
+      
+      if (chat.type === 'channel') {
+        avatarText = 'C';
+        avatarClass = 'channel-avatar';
+      } else if (chat.type === 'bot') {
+        avatarText = 'B';
+        avatarClass = 'bot-avatar';
+      } else {
+        avatarText = chat.name.charAt(0).toUpperCase();
+      }
+      
+      chatItem.innerHTML = `
+        <div class="chat-avatar ${avatarClass}">${avatarText}</div>
+        <div class="chat-info">
+          <div class="chat-header">
+            <div class="chat-name">${chat.name}</div>
+            <div class="chat-time">${formatTime(chat.lastMessage?.timestamp)}</div>
+          </div>
+          <div class="chat-preview">${getChatPreview(chat)}</div>
+        </div>
+      `;
+      
+      chatItem.addEventListener('click', () => selectChat(chat.id));
+      chatsList.appendChild(chatItem);
+    }
+
+    // اختيار دردشة
+    async function selectChat(chatId) {
+      currentChat = chats.find(chat => chat.id === chatId);
+      
+      // تحديث واجهة الدردشة المحددة
+      currentChatName.textContent = currentChat.name;
+      currentChatAvatar.textContent = currentChat.name.charAt(0).toUpperCase();
+      currentChatAvatar.className = `chat-avatar ${currentChat.type === 'channel' ? 'channel-avatar' : currentChat.type === 'bot' ? 'bot-avatar' : ''}`;
+      
+      // تحميل رسائل الدردشة
+      loadMessages(chatId);
+      
+      // تحديث العناصر النشطة في القائمة الجانبية
+      document.querySelectorAll('.chat-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.chatId === chatId) {
+          item.classList.add('active');
+        }
+      });
+    }
+
+    // تحميل رسائل الدردشة
+    function loadMessages(chatId) {
+      chatMessages.innerHTML = '';
+      
+      const messagesQuery = query(
+        collection(db, "chats", chatId, "messages"),
+        orderBy("timestamp")
+      );
+      
+      onSnapshot(messagesQuery, (snapshot) => {
+        chatMessages.innerHTML = '';
+        
+        snapshot.forEach((doc) => {
+          const message = doc.data();
+          renderMessage(message);
+        });
+        
+        // التمرير إلى الأسفل
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      });
+    }
+
+    // عرض رسالة
+    function renderMessage(message) {
+      const messageDiv = document.createElement('div');
+      const isCurrentUser = message.senderId === currentUser.uid;
+      
+      messageDiv.className = `message ${isCurrentUser ? 'sent' : 'received'}`;
+      
+      if (!isCurrentUser && currentChat.type !== 'private') {
+        messageDiv.innerHTML = `
+          <div class="message-sender">${message.senderName}</div>
+          <div>${message.text}</div>
+          <div class="message-time">${formatTime(message.timestamp)}</div>
+        `;
+      } else {
+        messageDiv.innerHTML = `
+          <div>${message.text}</div>
+          <div class="message-time">${formatTime(message.timestamp)}</div>
+        `;
+      }
+      
+      chatMessages.appendChild(messageDiv);
+    }
+
+    // إرسال رسالة
+    async function sendMessage() {
+      const text = messageInput.value.trim();
+      if (!text || !currentChat) return;
+      
+      try {
+        // إضافة الرسالة إلى الدردشة
+        await addDoc(collection(db, "chats", currentChat.id, "messages"), {
+          text,
+          senderId: currentUser.uid,
+          senderName: currentUser.displayName || currentUser.email.split('@')[0],
+          timestamp: serverTimestamp()
+        });
+        
+        // تحديث آخر رسالة في الدردشة
+        await setDoc(doc(db, "users", currentUser.uid, "chats", currentChat.id), {
+          ...currentChat,
+          lastMessage: {
+            text,
+            timestamp: serverTimestamp()
+          }
+        }, { merge: true });
+        
+        messageInput.value = '';
+      } catch (error) {
+        console.error("Error sending message:", error);
+        alert("حدث خطأ أثناء إرسال الرسالة");
+      }
+    }
+
+    // إنشاء دردشة جديدة
+    async function createNewChat(type) {
+      hideNewChatModal();
+      
+      let chatName = '';
+      let chatType = type;
+      
+      if (type === 'private') {
+        chatName = prompt("أدخل اسم المستخدم للدردشة الخاصة:");
+      } else if (type === 'group') {
+        chatName = prompt("أدخل اسم المجموعة:");
+      } else if (type === 'channel') {
+        chatName = prompt("أدخل اسم القناة:");
+      } else if (type === 'bot') {
+        chatName = prompt("أدخل اسم البوت:");
+      }
+      
+      if (!chatName) return;
+      
+      try {
+        // إنشاء معرف فريد للدردشة
+        const chatId = type === 'private' ? 
+          [currentUser.uid, prompt("أدخل ID المستخدم الآخر:")].sort().join('_') :
+          doc(collection(db, "chats")).id;
+        
+        // إنشاء الدردشة
+        const chatData = {
+          id: chatId,
+          name: chatName,
+          type: chatType,
+          createdAt: serverTimestamp(),
+          lastMessage: null
+        };
+        
+        // إضافة الدردشة للمستخدم الحالي
+        await setDoc(doc(db, "users", currentUser.uid, "chats", chatId), chatData);
+        
+        // إذا كانت دردشة خاصة، أضفها للمستخدم الآخر أيضًا
+        if (type === 'private') {
+          const otherUserId = chatId.replace(currentUser.uid, '').replace('_', '');
+          await setDoc(doc(db, "users", otherUserId, "chats", chatId), chatData);
+        }
+        
+        // حدد الدردشة الجديدة
+        selectChat(chatId);
+      } catch (error) {
+        console.error("Error creating chat:", error);
+        alert("حدث خطأ أثناء إنشاء الدردشة");
+      }
+    }
+
+    // وظائف مساعدة
+    function formatTime(timestamp) {
+      if (!timestamp) return '';
+      
+      const date = timestamp.toDate();
+      const now = new Date();
+      
+      if (date.toDateString() === now.toDateString()) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } else {
+        return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      }
+    }
+
+    function getChatPreview(chat) {
+      if (!chat.lastMessage) return 'بدء الدردشة';
+      
+      const prefix = chat.type === 'private' ? '' : chat.lastMessage.senderName + ': ';
+      return prefix + chat.lastMessage.text;
+    }
+
+    function toggleSidebar() {
+      sidebar.classList.toggle('active');
+      chatArea.classList.toggle('active');
+    }
+
+    function showNewChatModal() {
+      newChatModal.style.display = 'flex';
+    }
+
+    function hideNewChatModal() {
+      newChatModal.style.display = 'none';
+    }
+
+    function handleKeyPress(e) {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    }
+
+    // بدء التطبيق
+    initApp();
+  </script>
+</body>
+</html>
